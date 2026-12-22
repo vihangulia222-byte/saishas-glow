@@ -57,7 +57,8 @@ export class GlowExperience {
     this.camera.position.set(0, 1.64, 0);
     this.camera.rotation.order = "YXZ";
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-    this.pixelRatioCap = Math.min(window.devicePixelRatio || 1, matchMedia("(max-width: 700px)").matches ? 1.35 : 1.7);
+    const mobile = matchMedia("(max-width: 700px)").matches;
+    this.pixelRatioCap = Math.min(window.devicePixelRatio || 1, mobile ? 2 : 1.7);
     this.pixelRatio = this.pixelRatioCap;
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -276,6 +277,7 @@ export class GlowExperience {
     decalContext.fillText("2.2.4", 512, 348);
     const decalTexture = new THREE.CanvasTexture(decalCanvas);
     decalTexture.colorSpace = THREE.SRGBColorSpace;
+    decalTexture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     this.decalTexture = decalTexture;
     const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.46), new THREE.MeshBasicMaterial({ map: decalTexture, transparent: true, side: THREE.DoubleSide, toneMapped: false }));
     decal.position.set(0, 0.26, 2.79);
@@ -808,7 +810,7 @@ export class GlowExperience {
 
   resize() {
     const mobile = matchMedia("(max-width: 700px)").matches;
-    const nextCap = Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.7);
+    const nextCap = Math.min(window.devicePixelRatio || 1, mobile ? 2 : 1.7);
     this.pixelRatioCap = nextCap;
     this.pixelRatio = Math.min(this.pixelRatio, this.pixelRatioCap);
     this.renderer.setPixelRatio(this.pixelRatio);
