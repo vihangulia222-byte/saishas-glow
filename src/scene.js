@@ -261,17 +261,19 @@ export class GlowExperience {
     }
 
     const decalCanvas = document.createElement("canvas");
-    decalCanvas.width = 512;
-    decalCanvas.height = 256;
+    // Keep the hull lettering crisp when the small decal is viewed on a
+    // high-density phone display or from inside the cabin.
+    decalCanvas.width = 1024;
+    decalCanvas.height = 512;
     const decalContext = decalCanvas.getContext("2d");
     decalContext.clearRect(0, 0, decalCanvas.width, decalCanvas.height);
     decalContext.textAlign = "center";
     decalContext.fillStyle = "#fff5fc";
-    decalContext.font = "600 88px Manrope, sans-serif";
-    decalContext.fillText("V + S", 256, 112);
+    decalContext.font = "600 176px Manrope, sans-serif";
+    decalContext.fillText("V + S", 512, 224);
     decalContext.fillStyle = "#f08acb";
-    decalContext.font = "500 52px Manrope, sans-serif";
-    decalContext.fillText("2.2.4", 256, 174);
+    decalContext.font = "500 104px Manrope, sans-serif";
+    decalContext.fillText("2.2.4", 512, 348);
     const decalTexture = new THREE.CanvasTexture(decalCanvas);
     decalTexture.colorSpace = THREE.SRGBColorSpace;
     this.decalTexture = decalTexture;
