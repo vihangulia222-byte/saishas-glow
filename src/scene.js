@@ -306,25 +306,25 @@ export class GlowExperience {
     screen.rotation.x = -0.05;
     screen.visible = false;
     const bezel = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 0.15, 0.035),
+      new THREE.BoxGeometry(0.52, 0.22, 0.035),
       new THREE.MeshStandardMaterial({ color: 0x10182b, metalness: 0.28, roughness: 0.38, emissive: 0x071126, emissiveIntensity: 0.42 }),
     );
     screen.add(bezel);
     const glass = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.28, 0.11),
+      new THREE.PlaneGeometry(0.46, 0.18),
       new THREE.MeshStandardMaterial({ color: 0x09142d, emissive: 0x10214a, emissiveIntensity: 0.26, roughness: 0.5, metalness: 0.08 }),
     );
     glass.position.z = 0.021;
     screen.add(glass);
 
     this.flightScreenCanvas = document.createElement("canvas");
-    this.flightScreenCanvas.width = 512;
-    this.flightScreenCanvas.height = 160;
+    this.flightScreenCanvas.width = 1024;
+    this.flightScreenCanvas.height = 320;
     this.flightScreenContext = this.flightScreenCanvas.getContext("2d");
     this.flightScreenTexture = new THREE.CanvasTexture(this.flightScreenCanvas);
     this.flightScreenTexture.colorSpace = THREE.SRGBColorSpace;
     const textMaterial = new THREE.MeshBasicMaterial({ map: this.flightScreenTexture, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-    const text = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.09), textMaterial);
+    const text = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.15), textMaterial);
     text.position.z = 0.023;
     screen.add(text);
     this.flightScreenTextMaterial = textMaterial;
@@ -351,16 +351,16 @@ export class GlowExperience {
       const context = this.flightScreenContext;
       context.clearRect(0, 0, this.flightScreenCanvas.width, this.flightScreenCanvas.height);
       if (message) {
-        let fontSize = 30;
+        let fontSize = 60;
         context.textAlign = "center";
         context.textBaseline = "middle";
         context.fillStyle = "#dce6ff";
         context.font = `600 ${fontSize}px Manrope, sans-serif`;
-        while (context.measureText(message).width > 460 && fontSize > 18) {
-          fontSize -= 1;
+        while (context.measureText(message).width > 920 && fontSize > 36) {
+          fontSize -= 2;
           context.font = `600 ${fontSize}px Manrope, sans-serif`;
         }
-        context.fillText(message, 256, 80);
+        context.fillText(message, 512, 160);
       }
       this.flightScreenTexture.needsUpdate = true;
       this.flightScreenMessage = message;
