@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#030309" />
+    <meta name="description" content="A quiet, interactive journey through Saisha’s Glow." />
+    <title>Saisha’s Glow</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
+    </script>
+    <script type="module">
+      import("./src/main.js").catch(() => {
+        document.querySelector("#invitation")?.classList.add("is-hidden");
+        const fallback = document.querySelector("#fallbackMessage");
+        if (fallback) {
+          fallback.textContent = "The 3D scene could not load. Check the connection and open this page in a current browser.";
+          fallback.classList.remove("is-hidden");
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <main id="experience" aria-label="Saisha’s Glow interactive universe">
+      <canvas id="world" aria-label="Interactive first-person 3D scene"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <section id="invitation" class="invitation" aria-label="Invitation to board">
+        <p class="prompt">Get in?</p>
+        <button id="yesButton" class="yes-button" type="button">YES</button>
+        <p class="look-hint">Drag to look around</p>
+      </section>
+
+      <div id="journeyHud" class="journey-hud is-hidden" aria-live="polite">
+        <span class="journey-dot"></span><span id="journeyLabel">A small journey begins</span>
+      </div>
+
+      <div id="soundControls" class="sound-controls is-hidden" aria-label="Soundtrack controls">
+        <button id="audioButton" class="quiet-button audio-button" type="button" aria-label="Mute soundtrack" title="Mute soundtrack">♫</button>
+        <label class="volume-wrap" aria-label="Soundtrack volume"><span aria-hidden="true">−</span><input id="volumeSlider" type="range" min="0" max="100" value="45" /><span aria-hidden="true">+</span></label>
+      </div>
+
+      <section id="universeHud" class="universe-hud is-hidden" aria-label="Universe controls">
+        <div class="discovery-count"><span>DISCOVERED</span><strong><b id="foundCount">0</b> / <b id="totalCount">106</b></strong></div>
+        <div class="view-controls">
+          <button id="motionButton" class="quiet-button" type="button" aria-pressed="false" title="Use phone movement to look around">Motion</button>
+        </div>
+        <p class="universe-hint">Look around · tap a star</p>
+      </section>
+
+      <section id="starPanel" class="star-panel is-hidden" aria-live="polite" aria-modal="true" role="dialog" aria-label="Discovered star">
+        <button id="closePanel" class="close-button" type="button" aria-label="Close">×</button>
+        <p id="heartName" class="heart-name is-hidden">SAISHA’S GLOW</p>
+        <p id="starTitle" class="star-title"></p>
+      </section>
+
+      <div id="toast" class="toast is-hidden" role="status"></div>
+      <div id="transitionWash" class="transition-wash" aria-hidden="true"></div>
+      <p id="fallbackMessage" class="fallback-message is-hidden" role="status"></p>
+    </main>
+  </body>
+</html>
