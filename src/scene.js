@@ -636,50 +636,40 @@ export class GlowExperience {
   handleDeviceOrientation(event) {
     if (!this.motionEnabled || event.alpha == null || event.beta == null) return;
 
-    // Convert the complete device attitude into a camera-facing quaternion.
-    // Applying the screen angle keeps the mapping consistent in portrait and
-    // landscape; the camera correction aligns the phone's screen with its view.
-    const screenAngle = screen.orientation?.angle ?? window.orientation ?? 0;
-    const deviceEuler = new THREE.Euler(
-      THREE.MathUtils.degToRad(event.beta),
-      THREE.MathUtils.degToRad(event.alpha),
-      -THREE.MathUtils.degToRad(event.gamma ?? 0),
-      "YXZ",
-    );
-    const deviceQuaternion = new THREE.Quaternion().setFromEuler(deviceEuler);
-    const cameraCorrection = new THREE.Quaternion().setFromAxisAngle(
-      new THREE.Vector3(1, 0, 0),
-      -Math.PI / 2,
-    );
-    const screenCorrection = new THREE.Quaternion().setFromAxisAngle(
-      new THREE.Vector3(0, 0, 1),
-      -THREE.MathUtils.degToRad(screenAngle),
-    );
-    deviceQuaternion.multiply(cameraCorrection).multiply(screenCorrection);
+    // In portrait, DeviceOrientation alpha is the phone's heading around
+    // the world vertical axis. Use it directly for left/right looking instead
+    // of extracting yaw from a full Euler rotation (which couples yaw to tilt).
+    const alpha = THREE.MathUtils.degToRad(event.alpha);
+    const beta = THREE.MathUtils.degToRad(event.beta);
 
     if (!this.motionBaseline) {
       this.motionBaseline = {
-        orientation: deviceQuaternion.clone().invert(),
+        alpha,
+        beta,
         yaw: this.targetYaw,
         pitch: this.targetPitch,
       };
       return;
     }
 
-    // Apply the phone's change in world orientation to the view direction
-    // captured when Motion was enabled. This makes turning the phone feel
-    // like turning your head, rather than independently remapping alpha/beta.
-    const delta = deviceQuaternion.clone().multiply(this.motionBaseline.orientation);
-    const base = new THREE.Quaternion().setFromEuler(
-      new THREE.Euler(this.motionBaseline.pitch, this.motionBaseline.yaw, 0, "YXZ"),
+    // Wrap angular differences so crossing 0°/360° never causes a full spin.
+    const deltaAlpha = Math.atan2(
+      Math.sin(alpha - this.motionBaseline.alpha),
+      Math.cos(alpha - this.motionBaseline.alpha),
     );
-    const viewEuler = new THREE.Euler().setFromQuaternion(delta.multiply(base), "YXZ");
-    const yawDifference = Math.atan2(
-      Math.sin(viewEuler.y - this.yaw),
-      Math.cos(viewEuler.y - this.yaw),
+    const deltaBeta = Math.atan2(
+      Math.sin(beta - this.motionBaseline.beta),
+      Math.cos(beta - this.motionBaseline.beta),
     );
-    this.targetYaw = this.yaw + yawDifference;
-    this.targetPitch = THREE.MathUtils.clamp(viewEuler.x, -1.42, 1.42);
+
+    // A left turn decreases compass heading, so negate alpha to match the
+    // camera's positive-left yaw convention. Beta continues to control tilt.
+    this.targetYaw = this.motionBaseline.yaw - deltaAlpha;
+    this.targetPitch = THREE.MathUtils.clamp(
+      this.motionBaseline.pitch + deltaBeta,
+      -1.42,
+      1.42,
+    );
   }
 
   handleKeyDown(event) {
