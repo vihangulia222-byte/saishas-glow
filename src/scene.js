@@ -788,18 +788,26 @@ export class GlowExperience {
       this.universeElapsed += dt;
       this.starEffectElapsed += dt;
       if (this.starEffectElapsed >= 0.04) {
-        const instanceMatrix = this.starInstanceMatrix ??= new THREE.Matrix4();
-        const instanceScale = this.starInstanceScale ??= new THREE.Vector3();
         for (const star of this.personalStars) {
           const selected = this.universeElapsed < (star.userData.selectedUntil ?? 0);
           const pulse = 1 + Math.sin(this.universeElapsed * 1.2 + star.userData.phase) * 0.1 + (selected ? 0.38 : 0);
-          instanceScale.setScalar(star.userData.baseSize * pulse);
-          instanceMatrix.compose(star.position, this.camera.quaternion, instanceScale);
-          this.personalStarInstances.setMatrixAt(star.userData.instanceIndex, instanceMatrix);
+          star.userData.currentSize = star.userData.baseSize * pulse;
         }
         this.starEffectElapsed = 0;
-        this.personalStarInstances.instanceMatrix.needsUpdate = true;
       }
+
+      // Keep the star planes facing the camera every rendered frame. Their
+      // pulse animation is intentionally sampled less often above, but using
+      // the current camera quaternion here prevents visible billboard lag
+      // while the user turns quickly.
+      const instanceMatrix = this.starInstanceMatrix ??= new THREE.Matrix4();
+      const instanceScale = this.starInstanceScale ??= new THREE.Vector3();
+      for (const star of this.personalStars) {
+        instanceScale.setScalar(star.userData.currentSize ?? star.userData.baseSize);
+        instanceMatrix.compose(star.position, this.camera.quaternion, instanceScale);
+        this.personalStarInstances.setMatrixAt(star.userData.instanceIndex, instanceMatrix);
+      }
+      this.personalStarInstances.instanceMatrix.needsUpdate = true;
       const pulse = 1 + Math.sin(this.universeElapsed * 1.1) * 0.035;
       this.universeHeart.group.scale.setScalar(pulse);
       this.universeHeart.aura.material.opacity = 0.88 + Math.sin(this.universeElapsed * 1.1) * 0.08;
